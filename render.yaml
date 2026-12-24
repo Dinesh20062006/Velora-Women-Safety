@@ -2,6 +2,7 @@ services:
   - type: web
     name: velora-ml-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./ml/Dockerfile
     dockerContext: ./ml
@@ -10,6 +11,7 @@ services:
   - type: web
     name: velora-user-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/user-service/Dockerfile
     dockerContext: ./services/user-service
@@ -29,6 +31,7 @@ services:
   - type: web
     name: velora-notification-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/notification-service/Dockerfile
     dockerContext: ./services/notification-service
@@ -42,16 +45,11 @@ services:
         sync: false
       - key: SPRING_DATASOURCE_PASSWORD
         sync: false
-      - key: TWILIO_ACCOUNT_SID
-        sync: false
-      - key: TWILIO_AUTH_TOKEN
-        sync: false
-      - key: TWILIO_FROM_NUMBER
-        sync: false
 
   - type: web
     name: velora-auth-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/auth-service/Dockerfile
     dockerContext: ./services/auth-service
@@ -79,6 +77,7 @@ services:
   - type: web
     name: velora-incident-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/incident-service/Dockerfile
     dockerContext: ./services/incident-service
@@ -98,6 +97,7 @@ services:
   - type: web
     name: velora-sos-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/sos-service/Dockerfile
     dockerContext: ./services/sos-service
@@ -119,6 +119,7 @@ services:
   - type: web
     name: velora-route-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/route-service/Dockerfile
     dockerContext: ./services/route-service
@@ -140,6 +141,7 @@ services:
   - type: web
     name: velora-chatbot-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/chatbot-service/Dockerfile
     dockerContext: ./services/chatbot-service
@@ -161,6 +163,7 @@ services:
   - type: web
     name: velora-admin-service
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/admin-service/Dockerfile
     dockerContext: ./services/admin-service
@@ -188,6 +191,7 @@ services:
   - type: web
     name: velora-api-gateway
     runtime: docker
+    region: singapore
     plan: free
     dockerfilePath: ./services/api-gateway/Dockerfile
     dockerContext: ./services/api-gateway
