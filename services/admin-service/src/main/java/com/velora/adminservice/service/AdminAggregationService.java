@@ -4,11 +4,12 @@ import com.velora.adminservice.exception.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.*;
 
@@ -31,9 +32,11 @@ public class AdminAggregationService {
             @Value("${velora.services.chatbot-url}") String chatbotUrl,
             @Value("${velora.services.notification-url}") String notificationUrl,
             @Value("${velora.services.ml-url}") String mlUrl) {
-        SimpleClientHttpRequestFactory rf = new SimpleClientHttpRequestFactory();
-        rf.setConnectTimeout(Duration.ofMillis(1500));
-        rf.setReadTimeout(Duration.ofMillis(2500));
+        HttpClient jdkClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .build();
+        JdkClientHttpRequestFactory rf = new JdkClientHttpRequestFactory(jdkClient);
+        rf.setReadTimeout(Duration.ofSeconds(15));
         this.http = RestClient.builder().requestFactory(rf).build();
         this.authUrl = authUrl;
         this.userUrl = userUrl;
