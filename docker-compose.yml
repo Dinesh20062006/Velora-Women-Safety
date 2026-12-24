@@ -1,0 +1,168 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@123}
+    ports: ["3306:3306"]
+    volumes:
+      - mysqldata:/var/lib/mysql
+      - ./infra/mysql/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p${MYSQL_ROOT_PASSWORD:-Root@123}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  auth-service:
+    build: ./services/auth-service
+    ports: ["8081:8081"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/velora_auth_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_DRIVER: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@123}
+      JWT_SECRET: ${JWT_SECRET:-velora-dev-secret-key-change-in-production-min-32-bytes!}
+      USER_SERVICE_URL: http://user-service:8082
+      NOTIFICATION_SERVICE_URL: http://notification-service:8087
+      TWOFACTOR_API_KEY: ${TWOFACTOR_API_KEY:-}
+      AUTH_DEV_MODE: ${AUTH_DEV_MODE:-true}
+
+  user-service:
+    build: ./services/user-service
+    ports: ["8082:8082"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/velora_user_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_DRIVER: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@123}
+      ADMIN_PHONES: ${ADMIN_PHONES:-+919999999990}
+
+  incident-service:
+    build: ./services/incident-service
+    ports: ["8083:8083"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/velora_incident_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_DRIVER: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@123}
+      NOTIFICATION_SERVICE_URL: http://notification-service:8087
+
+  sos-service:
+    build: ./services/sos-service
+    ports: ["8084:8084"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/velora_sos_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_DRIVER: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@123}
+      USER_SERVICE_URL: http://user-service:8082
+      NOTIFICATION_SERVICE_URL: http://notification-service:8087
+
+  route-service:
+    build: ./services/route-service
+    ports: ["8085:8085"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/velora_route_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_DRIVER: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@123}
+      ML_URL: http://ml-service:8001
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+
+  chatbot-service:
+    build: ./services/chatbot-service
+    ports: ["8086:8086"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/velora_chatbot_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_DRIVER: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@123}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+
+  notification-service:
+    build: ./services/notification-service
+    ports: ["8087:8087"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/velora_notification_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_DRIVER: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root@123}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
+
+  admin-service:
+    build: ./services/admin-service
+    ports: ["8088:8088"]
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8081
+      USER_SERVICE_URL: http://user-service:8082
+      INCIDENT_SERVICE_URL: http://incident-service:8083
+      SOS_SERVICE_URL: http://sos-service:8084
+      ROUTE_SERVICE_URL: http://route-service:8085
+      CHATBOT_SERVICE_URL: http://chatbot-service:8086
+      NOTIFICATION_SERVICE_URL: http://notification-service:8087
+      ML_URL: http://ml-service:8001
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+
+  api-gateway:
+    build: ./services/api-gateway
+    ports: ["8080:8080"]
+    depends_on:
+      - auth-service
+      - user-service
+      - incident-service
+      - sos-service
+      - route-service
+      - chatbot-service
+      - notification-service
+      - admin-service
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-velora-dev-secret-key-change-in-production-min-32-bytes!}
+      AUTH_SERVICE_URL: http://auth-service:8081
+      USER_SERVICE_URL: http://user-service:8082
+      INCIDENT_SERVICE_URL: http://incident-service:8083
+      SOS_SERVICE_URL: http://sos-service:8084
+      ROUTE_SERVICE_URL: http://route-service:8085
+      CHATBOT_SERVICE_URL: http://chatbot-service:8086
+      NOTIFICATION_SERVICE_URL: http://notification-service:8087
+      ADMIN_SERVICE_URL: http://admin-service:8088
+
+  ml-service:
+    build: ./ml
+    ports: ["8001:8001"]
+
+  frontend:
+    build: ./frontend
+    ports: ["5173:5173"]
+    depends_on: [api-gateway]
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080/api
+      VITE_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+
+volumes:
+  mysqldata:

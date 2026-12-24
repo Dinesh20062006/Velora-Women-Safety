@@ -1,0 +1,217 @@
+services:
+  - type: web
+    name: velora-ml-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./ml/Dockerfile
+    dockerContext: ./ml
+    healthCheckPath: /health
+
+  - type: web
+    name: velora-user-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/user-service/Dockerfile
+    dockerContext: ./services/user-service
+    healthCheckPath: /api/users/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: ADMIN_PHONES
+        value: +919999999990
+
+  - type: web
+    name: velora-notification-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/notification-service/Dockerfile
+    dockerContext: ./services/notification-service
+    healthCheckPath: /api/notifications/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+
+  - type: web
+    name: velora-auth-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/auth-service/Dockerfile
+    dockerContext: ./services/auth-service
+    healthCheckPath: /api/auth/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: USER_SERVICE_URL
+        sync: false
+      - key: NOTIFICATION_SERVICE_URL
+        sync: false
+      - key: TWOFACTOR_API_KEY
+        sync: false
+      - key: AUTH_DEV_MODE
+        value: "true"
+
+  - type: web
+    name: velora-incident-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/incident-service/Dockerfile
+    dockerContext: ./services/incident-service
+    healthCheckPath: /api/incidents/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: NOTIFICATION_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: velora-sos-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/sos-service/Dockerfile
+    dockerContext: ./services/sos-service
+    healthCheckPath: /api/sos/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: USER_SERVICE_URL
+        sync: false
+      - key: NOTIFICATION_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: velora-route-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/route-service/Dockerfile
+    dockerContext: ./services/route-service
+    healthCheckPath: /api/routes/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: ML_URL
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+
+  - type: web
+    name: velora-chatbot-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/chatbot-service/Dockerfile
+    dockerContext: ./services/chatbot-service
+    healthCheckPath: /api/chat/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+
+  - type: web
+    name: velora-admin-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/admin-service/Dockerfile
+    dockerContext: ./services/admin-service
+    healthCheckPath: /api/admin/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: AUTH_SERVICE_URL
+        sync: false
+      - key: USER_SERVICE_URL
+        sync: false
+      - key: INCIDENT_SERVICE_URL
+        sync: false
+      - key: SOS_SERVICE_URL
+        sync: false
+      - key: ROUTE_SERVICE_URL
+        sync: false
+      - key: CHATBOT_SERVICE_URL
+        sync: false
+      - key: NOTIFICATION_SERVICE_URL
+        sync: false
+      - key: ML_URL
+        sync: false
+
+  - type: web
+    name: velora-api-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/api-gateway/Dockerfile
+    dockerContext: ./services/api-gateway
+    healthCheckPath: /api/gateway/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xms128m -Xmx280m -XX:+UseSerialGC
+      - key: JWT_SECRET
+        sync: false
+      - key: ENFORCE_ADMIN_AUTH
+        value: "true"
+      - key: AUTH_SERVICE_URL
+        sync: false
+      - key: USER_SERVICE_URL
+        sync: false
+      - key: INCIDENT_SERVICE_URL
+        sync: false
+      - key: SOS_SERVICE_URL
+        sync: false
+      - key: ROUTE_SERVICE_URL
+        sync: false
+      - key: CHATBOT_SERVICE_URL
+        sync: false
+      - key: NOTIFICATION_SERVICE_URL
+        sync: false
+      - key: ADMIN_SERVICE_URL
+        sync: false
